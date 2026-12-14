@@ -9,6 +9,11 @@ class UserCreate(BaseModel):
     password: str = Field(..., min_length=6)
 
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
 class UserResponse(BaseModel):
     id: int
     username: str
@@ -16,10 +21,22 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
+class CategoryCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=50)
+    type: Literal["income", "expense"]
+
+
 class CategoryResponse(BaseModel):
     id: int
     name: str
     type: Literal["income", "expense"]
+    user_id: Optional[int] = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -38,7 +55,7 @@ class TransactionResponse(TransactionCreate):
 
 
 class BudgetLimitCreate(BaseModel):
-    category_id: Optional[int] = None
+    category_id: Optional[int] = None  # None = limit ogólny na cały miesiąc
     month: str = Field(..., pattern=r"^\d{4}-\d{2}$")
     limit_amount: float = Field(..., gt=0)
 
