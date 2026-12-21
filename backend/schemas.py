@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Optional, Literal
+from typing import Optional, Literal, List
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
@@ -42,10 +42,18 @@ class CategoryResponse(BaseModel):
 
 class TransactionCreate(BaseModel):
     category_id: int
-    amount: float = Field(..., gt=0)
+    amount: float = Field(..., gt=0, description="Kwota musi być większa od 0")
     type: Literal["income", "expense"]
-    description: Optional[str] = ""
+    description: Optional[str] = Field(default="", max_length=255)
     transaction_date: date
+
+
+class TransactionUpdate(BaseModel):
+    category_id: Optional[int] = None
+    amount: Optional[float] = Field(default=None, gt=0)
+    type: Optional[Literal["income", "expense"]] = None
+    description: Optional[str] = Field(default=None, max_length=255)
+    transaction_date: Optional[date] = None
 
 
 class TransactionResponse(TransactionCreate):
@@ -64,3 +72,20 @@ class BudgetLimitResponse(BudgetLimitCreate):
     id: int
     user_id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class BudgetAlert(BaseModel):
+    scope: str
+    limit_amount: float
+    spent_amount: float
+    percent_used: float
+    exceeded: bool
+
+
+class SummaryResponse(BaseModel):
+    month: str
+    total_income: float
+    total_expense: float
+    balance: float
+    transactions_count: int
+    alerts: List[BudgetAlert]
